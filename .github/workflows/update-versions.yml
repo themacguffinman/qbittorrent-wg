@@ -53,6 +53,7 @@ jobs:
           client-id: ${{ secrets.AUTO_UPDATER_APP_CLIENT_ID }}
           private-key: ${{ secrets.AUTO_UPDATER_APP_PRIVATE_KEY }}
       - name: Create or update pull request
+        id: cpr
         uses: peter-evans/create-pull-request@v8
         with:
           token: ${{ steps.app-token.outputs.token }}
@@ -67,7 +68,14 @@ jobs:
           body: |
             `versions.env`: newest versions that were already published 7 days ago (the qbittorrent-nox Debian revision is always the newest).
             `package_versions.txt`: Debian packages in the linux/amd64 image as built now, other platforms and later builds can differ slightly.
-            Merging this publishes a new image.
+            Merging this publishes a new image. Auto-merge is enabled: it merges once the required checks pass.
+      # GitHub merges the pull request once master's required status checks pass; merging with the app token
+      # (not GITHUB_TOKEN) makes the push to master trigger the publish workflow
+      - name: Enable auto-merge
+        if: steps.cpr.outputs.pull-request-number && steps.cpr.outputs.pull-request-operation != 'closed'
+        run: gh pr merge --auto --squash --repo "$GITHUB_REPOSITORY" "${{ steps.cpr.outputs.pull-request-number }}"
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
       - name: Fail if the pinned qBittorrent package is unavailable
         if: steps.update.outputs.blocked == 'true'
         run: exit 1
