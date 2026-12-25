@@ -16,9 +16,6 @@ FROM ${DEBIAN_IMAGE}
 LABEL authors="josh"
 
 USER root
-ENV HOME=/config
-ENV XDG_CONFIG_HOME=/config
-ENV XDG_DATA_HOME=/config
 
 ARG DEBIAN_FRONTEND=noninteractive
 

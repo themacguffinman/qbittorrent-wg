@@ -16,19 +16,19 @@ if [[ -n "${PUID}" || -n "${PGID}" ]]; then
 		groupmod -o -g $PGID qbt
 	fi
 
-	chown qbt:qbt "${HOME}"
+	chown qbt:qbt "/config"
 	chown qbt:qbt "/downloads"
 	chown qbt:qbt "/temp_downloads"
 	chown qbt:qbt "/torrent_export"
 fi
 
-QBT_CONFIG="${HOME}/qBittorrent/qBittorrent.conf"
-# qbt controls everything under ${HOME} and can plant links there, so root only creates and chowns the
+QBT_CONFIG="/config/qBittorrent/qBittorrent.conf"
+# qbt controls everything under /config and can plant links there, so root only creates and chowns the
 # directory itself (-h: never a link's target) and the copy runs with qbt's own rights
 if [ ! -e "${QBT_CONFIG}" ] && [ ! -L "${QBT_CONFIG}" ]; then
 	echo "No qBittorrent.conf detected, copying default qBittorrent.conf to ${QBT_CONFIG}"
-	mkdir -p "${HOME}/qBittorrent"
-	chown -h qbt:qbt "${HOME}/qBittorrent"
+	mkdir -p "/config/qBittorrent"
+	chown -h qbt:qbt "/config/qBittorrent"
 	s6-setuidgid qbt cp -T /default/qBittorrent.conf "${QBT_CONFIG}"
 fi
 

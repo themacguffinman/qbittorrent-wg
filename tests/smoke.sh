@@ -29,6 +29,10 @@ done
 docker exec qbt-test qbittorrent-nox --version | grep -qF "v$QBITTORRENT_VERSION"
 docker exec qbt-test sh -c 'grep -q "^Uid:.100" /proc/$(pidof qbittorrent-nox)/status'
 
+# Only qBittorrent uses the qbt-writable /config as its home, root must not load dotfiles from there
+docker exec qbt-test sh -c '[ "$HOME" = /root ] && [ -z "$XDG_CONFIG_HOME$XDG_DATA_HOME" ]'
+docker exec -u qbt qbt-test sh -c 'tr "\0" "\n" < /proc/$(pidof qbittorrent-nox)/environ | grep -qx HOME=/config'
+
 # From outside the container, log in, check the running version, add a torrent and confirm it's listed
 pass=$(docker logs qbt-test 2>&1 | sed -n 's/.*temporary password is provided for this session: //p' | tail -1)
 COOKIES=$(mktemp)

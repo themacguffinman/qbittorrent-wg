@@ -7,4 +7,9 @@ if [[ -n "${TORRENTING_PORT}" ]]; then
     TORRENTING_PORT_ARG="--torrenting-port=${TORRENTING_PORT}"
 fi
 
+# Set here and not in the image, because root must not load dotfiles from /config, which qbt can write to
+export HOME=/config
+export XDG_CONFIG_HOME=/config
+export XDG_DATA_HOME=/config
+
 exec s6-setuidgid qbt /usr/bin/qbittorrent-nox --webui-port="${WEBUI_PORT}" ${TORRENTING_PORT_ARG}
