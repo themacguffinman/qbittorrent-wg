@@ -13,7 +13,7 @@ docker run \
 	--cap-add=NET_ADMIN \
 	--cap-add=SYS_NICE \
 	--sysctl net.ipv4.conf.all.src_valid_mark=1 \
-	-p 8080:8080 \
+	-p 127.0.0.1:8080:8080 \
 	"${ENV_FILE_ARGS[@]}" \
 	-e PUID="$(id -u $USER)" \
 	-e PGID="$(id -g $USER)" \

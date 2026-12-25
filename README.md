@@ -11,7 +11,7 @@ docker run \
 	--cap-add=NET_ADMIN \
 	--cap-add=SYS_NICE \
 	--sysctl net.ipv4.conf.all.src_valid_mark=1 \
-	-p 8080:8080 \
+	-p 127.0.0.1:8080:8080 \
 	-e WEBUI_PORT=8080 \
 	-e TZ=UTC \
 	-e PUID="$(id -u $USER)" \
@@ -30,11 +30,17 @@ docker run \
 
 The only required parameters are the `--cap-add=...`, `--sysctl ...`, and `-e WG_INTERFACE=...`. The rest are optional.
 
+### Accessing the WebUI
+
+The example command makes the WebUI available only on the Docker host, at `http://127.0.0.1:8080`, because it uses unencrypted HTTP.
+
+To access it from another machine, use an SSH tunnel (`ssh -L 8080:127.0.0.1:8080 <docker-host>`) or an HTTPS reverse proxy on the Docker host. Avoid `-p 8080:8080`, which exposes it to your whole network.
+
 ### Parameters
 
 | Parameter          | Default | Description                                                                                                                                                                                                                                                     |
 |--------------------|---------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `$WEBUI_PORT`      | `8080`  | Change the port that the qBittorrent WebUI listens on inside the container. Make sure this is the same as the Docker host port (ie. `docker run -p <host-port>:<webui-port>`) since the WebUI will reject requests with a different port in the HTTP host name. |
+| `$WEBUI_PORT`      | `8080`  | Change the port that the qBittorrent WebUI listens on inside the container. Make sure this is the same as the Docker host port (ie. `docker run -p 127.0.0.1:<host-port>:<webui-port>`) since the WebUI will reject requests with a different port in the HTTP host name. |
 | `$TZ`              | `UTC`   | Change the container timezone. Must be a canonical timezone, pick a TZ identifier from this [list](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones)                                                                                                |
 | `$PUID`            | `100`   | Run qBittorrent with this user ID to support the right file permissions on mounted volumes                                                                                                                                                                      |
 | `$PGID`            | `100`   | Run qBittorrent with this group ID to support the right file permissions on mounted volumes                                                                                                                                                                     |
