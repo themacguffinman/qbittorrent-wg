@@ -33,6 +33,13 @@ ip6tables -A OUTPUT -o lo -j ACCEPT
 iptables -A OUTPUT -m mark --mark ${FWMARK} -j ACCEPT
 ip6tables -A OUTPUT -m mark --mark ${FWMARK} -j ACCEPT
 
+# Keep WebUI connections off Wireguard, in both directions
+# This must come before the rules for established connections, which match on any interface
+iptables -A INPUT -i wg0 -p tcp --dport ${WEBUI_PORT} -j DROP
+ip6tables -A INPUT -i wg0 -p tcp --dport ${WEBUI_PORT} -j DROP
+iptables -A OUTPUT -o wg0 -p tcp --sport ${WEBUI_PORT} -j DROP
+ip6tables -A OUTPUT -o wg0 -p tcp --sport ${WEBUI_PORT} -j DROP
+
 # Allow traffic for established connections
 # This allows return traffic for connections initiated by the container and the WebUI
 iptables -A INPUT -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
