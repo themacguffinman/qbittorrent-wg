@@ -40,6 +40,7 @@ jobs:
             QBITTORRENT_VERSION=${{ steps.versions.outputs.QBITTORRENT_VERSION }}
             QBITTORRENT_DEB_REVISION=${{ steps.versions.outputs.QBITTORRENT_DEB_REVISION }}
             S6_OVERLAY_VERSION=${{ steps.versions.outputs.S6_OVERLAY_VERSION }}
+            S6_OVERLAY_SHA256=${{ steps.versions.outputs.S6_OVERLAY_SHA256 }}
             PACKAGE_VERSIONS_HASH=${{ steps.versions.outputs.PACKAGE_VERSIONS_HASH }}
           cache-from: type=gha,scope=test
           cache-to: type=gha,scope=test,mode=max

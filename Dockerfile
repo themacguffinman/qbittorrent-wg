@@ -2,7 +2,7 @@
 ARG DEBIAN_IMAGE
 
 # s6-overlay is downloaded and unpacked on the build machine's own platform, so it needs no emulation,
-# and is cached by S6_OVERLAY_VERSION without being downloaded again
+# and is cached by S6_OVERLAY_VERSION and S6_OVERLAY_SHA256 without being downloaded again
 FROM --platform=$BUILDPLATFORM ${DEBIAN_IMAGE} AS s6
 ARG DEBIAN_FRONTEND=noninteractive
 RUN apt-get update -y \
@@ -10,6 +10,7 @@ RUN apt-get update -y \
 COPY install_s6.sh /tmp/
 ARG TARGETPLATFORM
 ARG S6_OVERLAY_VERSION
+ARG S6_OVERLAY_SHA256
 RUN /tmp/install_s6.sh /s6
 
 FROM ${DEBIAN_IMAGE}

@@ -39,6 +39,7 @@ jobs:
             QBITTORRENT_VERSION=${{ steps.versions.outputs.QBITTORRENT_VERSION }}
             QBITTORRENT_DEB_REVISION=${{ steps.versions.outputs.QBITTORRENT_DEB_REVISION }}
             S6_OVERLAY_VERSION=${{ steps.versions.outputs.S6_OVERLAY_VERSION }}
+            S6_OVERLAY_SHA256=${{ steps.versions.outputs.S6_OVERLAY_SHA256 }}
       - name: Record package versions
         if: steps.update.outputs.blocked != 'true'
         run: |

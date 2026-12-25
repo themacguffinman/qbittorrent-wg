@@ -33,8 +33,14 @@ echo "Cutoff: $CUTOFF"
 ### s6-overlay
 echo
 echo "== s6-overlay =="
-held_s6=$(github_api "$GITHUB_API/just-containers/s6-overlay/releases?per_page=100" \
-	| jq -r --arg cutoff "$CUTOFF" '.[] | select((.draft or .prerelease | not) and .published_at <= $cutoff) | .tag_name | ltrimstr("v")' \
+# Only keep the files that install_s6.sh uses
+s6_releases=$(github_api "$GITHUB_API/just-containers/s6-overlay/releases?per_page=100" \
+	| jq '[.[] | .assets |= map(select(.name | test("\\As6-overlay-(aarch64|arm|armhf|noarch|x86_64)\\.tar\\.xz\\z")))]')
+# Release files can be replaced after publishing, so the 7 days also apply to them
+# The tag ends up in shell code (versions.env), so ignore anything that isn't a plain version
+held_s6=$(jq -r --arg cutoff "$CUTOFF" '.[]
+	| select((.draft or .prerelease | not) and ([.published_at, .assets[].updated_at] | max) <= $cutoff)
+	| .tag_name | select(test("\\Av[0-9]+(\\.[0-9]+)+\\z")) | ltrimstr("v")' <<<"$s6_releases" \
 	| sort -V | tail -1)
 if [[ -z "$held_s6" ]]; then
 	echo "::error::No s6-overlay release found as of $CUTOFF" >&2
@@ -43,7 +49,14 @@ fi
 echo "  current: $S6_OVERLAY_VERSION"
 echo "  newest as of cutoff: $held_s6"
 if dpkg --compare-versions "$held_s6" gt "$S6_OVERLAY_VERSION"; then
+	held_s6_sha256=$(jq -r --arg tag "v$held_s6" '.[] | select(.tag_name == $tag) | .assets | sort_by(.name)
+		| map("\(.name | ltrimstr("s6-overlay-") | rtrimstr(".tar.xz")):\(.digest | ltrimstr("sha256:"))") | join(",")' <<<"$s6_releases")
+	if [[ ! "$held_s6_sha256" =~ ^([a-z0-9_]+:[0-9a-f]{64},){4}[a-z0-9_]+:[0-9a-f]{64}$ ]]; then
+		echo "::error::s6-overlay $held_s6 doesn't have a SHA-256 for every platform: $held_s6_sha256" >&2
+		exit 1
+	fi
 	set_version S6_OVERLAY_VERSION "$S6_OVERLAY_VERSION" "$held_s6"
+	set_version S6_OVERLAY_SHA256 "$S6_OVERLAY_SHA256" "$held_s6_sha256"
 else
 	echo "  up to date"
 fi
