@@ -19,6 +19,6 @@ docker run \
 	-e PGID="$(id -g $USER)" \
 	-e TORRENTING_PORT=7877 \
 	-v ~/Documents/qbt:/config \
-	-v ~/Documents/wg_confs:/wg_confs \
+	-v ~/Documents/wg_confs:/wg_confs:ro \
 	themacguffinman/qbittorrent-wg:latest \
 	/bin/bash

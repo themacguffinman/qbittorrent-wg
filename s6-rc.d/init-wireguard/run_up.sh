@@ -5,6 +5,14 @@ set -o pipefail
 WEBUI_PORT=${WEBUI_PORT:-8080}
 FWMARK=${FWMARK:-52180}
 
+# wg-quick runs the conf's hooks as root, so qbt must not be able to edit the conf or replace a link to it
+# For root, -w is only false on a read-only mount
+WG_CONF="/wg_confs/${WG_INTERFACE}.conf"
+if [ -w "${WG_CONF}" ] || { [ -L "${WG_CONF}" ] && [ -w /wg_confs ]; }; then
+	echo "ERROR: ${WG_CONF} is writable, refusing to start qBittorrent. Mount it read-only: -v <host-path>:/wg_confs:ro" >&2
+	exit 1
+fi
+
 cp -L "/etc/wireguard/original.conf" "/etc/wireguard/wg0.conf"
 sed -i "/\[Interface\]/a FwMark = ${FWMARK}" "/etc/wireguard/wg0.conf"
 

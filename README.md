@@ -21,7 +21,7 @@ docker run \
 	-e NICE=9 \
 	-e IONICE_CLASS=idle \
 	-v ~/qbt:/config \
-	-v ~/wg_confs:/wg_confs \
+	-v ~/wg_confs:/wg_confs:ro \
 	-v ~/downloads:/downloads \
 	-v ~/temp_downloads:/temp_downloads \
 	-v ~/torrent_export:/torrent_export \
@@ -55,7 +55,7 @@ To access it from another machine, use an SSH tunnel (`ssh -L 8080:127.0.0.1:808
 | Container path  | Description                                                     |
 |-----------------|-----------------------------------------------------------------|
 | `/config`         | Contains qBittorrent configuration files                        |
-| `/wg_confs`       | Contains Wireguard conf files that can be used in $WG_INTERFACE |
+| `/wg_confs`       | Contains Wireguard conf files that can be used in $WG_INTERFACE. Must be mounted read-only (`:ro`) or qBittorrent won't start, because commands in these files run as root. |
 | `/downloads`      | Default qBittorrent download location.                          |
 | `/temp_downloads` | Default qBittorrent incomplete download location.               |
 | `/torrent_export` | Default qBittorrent location to copy .torrent files to.         |

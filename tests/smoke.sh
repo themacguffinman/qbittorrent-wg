@@ -11,6 +11,16 @@ priv=$(docker run --rm --entrypoint wg "$IMG" genkey)
 peer=$(docker run --rm --entrypoint wg "$IMG" genkey | docker run --rm -i --entrypoint wg "$IMG" pubkey)
 printf '[Interface]\nPrivateKey = %s\nAddress = 10.200.200.2/32\n\n[Peer]\nPublicKey = %s\nAllowedIPs = 0.0.0.0/0, ::/0\nEndpoint = 192.0.2.1:51820\n' "$priv" "$peer" > "$WG_CONFS/test.conf"
 
+# A writable conf must be refused, before qBittorrent starts
+docker run -d --name qbt-test --cap-add=NET_ADMIN -e WG_INTERFACE=test -v "$WG_CONFS:/wg_confs" "$IMG"
+for _ in {1..30}; do
+	docker logs qbt-test 2>&1 | grep -F 'unable to start service init-wireguard' && break
+	sleep 1
+done
+docker logs qbt-test 2>&1 | grep -F 'test.conf is writable, refusing to start'
+docker exec qbt-test sh -c '! pidof qbittorrent-nox'
+docker rm -f qbt-test
+
 docker run -d --name qbt-test \
 	--cap-add=NET_ADMIN \
 	--cap-add=SYS_NICE \
